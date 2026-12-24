@@ -410,12 +410,13 @@ button.x{flex:0 0 44px;min-height:48px;padding:0;color:var(--bad);font-size:22px
 .top button{min-height:40px;font-size:15px;padding:0 14px;color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:15px;display:none}
 </style></head><body><main>
-<div class="top"><span class="mut">Version 24 Dec 2026</span><button id="bRef">↻ Refresh</button></div>
+<div class="top"><span class="mut" id="ver"></span><button id="bRef">↻ Refresh</button></div>
 <div id="app"></div>
 <div class="bar"><button id="bShare">Share PDF</button><button class="p" id="bPdf">Download PDF</button></div>
 <button id="bNew" style="width:100%;margin-top:6px" class="mut">Start new bill</button>
 </main><div id="toast"></div>
 <script>
+const VER='24 Dec 2026';
 const KEY='accounts-v1';
 const today=()=>new Date().toISOString().slice(0,10);
 const blankV=()=>({no:'',items:[{n:'',w:'',r:''}],gst:'',rep:[{n:'',w:'',l:['']}]});
@@ -578,4 +579,11 @@ document.getElementById('bShare').onclick=async()=>{
   }catch(e){if(e&&e.name!=='AbortError')toast('Could not share')}
 };
 render();
+document.getElementById('ver').textContent='Version '+VER;
+(async()=>{try{
+  const base=location.origin+location.pathname;
+  const t=await (await fetch(base+'?c='+Date.now(),{cache:'no-store'})).text();
+  const m=t.match(/const VER='([^']+)'/);
+  if(m&&m[1]!==VER&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(base+'?c='+Date.now())}
+}catch(e){}})();
 </script></body></html>
