@@ -397,6 +397,10 @@ button.x{flex:0 0 44px;min-height:48px;padding:0;color:var(--bad);font-size:22px
 .sum div{display:flex;justify-content:space-between;padding:5px 0}
 .sum .big{font-size:22px;font-weight:700;border-top:2px solid var(--ink);margin-top:6px;padding-top:10px}
 .mut{color:var(--mut)}
+.pw{position:relative}.pin{position:relative}
+.dd{position:absolute;right:0;top:0;width:46px;min-height:48px;border:none;background:transparent;color:var(--acc);font-size:20px;padding:0}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:230px;overflow:auto}
+.opt{padding:14px 12px;border-bottom:1px solid var(--line);font-weight:600}.opt:last-child{border-bottom:none}.opt:active{background:var(--bg)}
 .seg{display:flex;gap:8px;margin-bottom:12px}.seg button{flex:1;min-height:52px}.seg button.on{background:var(--acc);color:var(--accink);border-color:var(--acc)}
 .note{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--acc);font-weight:700}
 .bar{position:sticky;bottom:0;display:flex;gap:10px;padding:10px 0 4px;background:linear-gradient(transparent,var(--bg) 30%)}
@@ -406,7 +410,7 @@ button.x{flex:0 0 44px;min-height:48px;padding:0;color:var(--bad);font-size:22px
 .top button{min-height:40px;font-size:15px;padding:0 14px;color:var(--acc)}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:15px;display:none}
 </style></head><body><main>
-<div class="top"><span class="mut">Version 18 Oct 2026</span><button id="bRef">↻ Refresh</button></div>
+<div class="top"><span class="mut">Version 24 Dec 2026</span><button id="bRef">↻ Refresh</button></div>
 <div id="app"></div>
 <div class="bar"><button id="bShare">Share PDF</button><button class="p" id="bPdf">Download PDF</button></div>
 <button id="bNew" style="width:100%;margin-top:6px" class="mut">Start new bill</button>
@@ -430,8 +434,11 @@ function calc(){
   const total=goods+gst+num(S.old),paid=S.pay.reduce((a,p)=>a+num(p.a),0);
   return{goods,gst,total,paid,bal:total-paid};
 }
-function inp(p,val,{label,ph='',mode='',type='text',cls='',caps=0}={}){
-  return `<div class="${cls}">${label?`<label>${label}</label>`:''}<input data-p="${p}" type="${type}" value="${esc(val)}" placeholder="${ph}" ${mode?`inputmode="${mode}"`:''} ${type==='text'?'autocapitalize="characters" autocorrect="off" spellcheck="false" style="text-transform:uppercase"':''} autocomplete="off"></div>`;
+const OPTS=['NOTE BOOK','WHITE RECORD','WHITE TEXT BOOK','COLOUR RECORD','NEWS PAPER','MAGAZINE','BOX KRAFT','SPL WHITE RECORD','WHITE DUPLEX BOARD','SPL NO 1 CUTTINGS'];
+function inp(p,val,{label,ph='',mode='',type='text',cls='',prod=0}={}){
+  const t=type==='text',st=(t?'text-transform:uppercase;':'')+(prod?'padding-right:46px;':'');
+  const el=`<input data-p="${p}" ${prod?'data-prod="1"':''} type="${type}" value="${esc(val)}" placeholder="${ph}" ${mode?`inputmode="${mode}"`:''} ${t?'autocapitalize="characters" autocorrect="off" spellcheck="false"':''} ${st?`style="${st}"`:''} autocomplete="off">`;
+  return `<div class="${cls}${prod?' pw':''}">${label?`<label>${label}</label>`:''}${prod?`<div class="pin">${el}<button type="button" class="dd" tabindex="-1" aria-label="Choose product">▾</button></div><div class="sug" hidden></div>`:el}</div>`;
 }
 function render(){
   const c=calc();
@@ -440,7 +447,7 @@ function render(){
     h+=`<div class="card"><div class="vh"><h2>Vehicle</h2></div>
     ${inp(`v.${vi}.no`,v.no,{label:'Vehicle number',ph:'TN 28 AD 5808',caps:1})}<div style="height:12px"></div>`;
     v.items.forEach((it,ii)=>{
-      h+=`<div class="item"><div class="row">${inp(`v.${vi}.items.${ii}.n`,it.n,{label:'Product',ph:'White record',cls:'r2'})}${v.items.length>1?`<button class="x" data-a="delI" data-v="${vi}" data-i="${ii}" style="align-self:flex-end">×</button>`:''}</div>
+      h+=`<div class="item"><div class="row">${inp(`v.${vi}.items.${ii}.n`,it.n,{label:'Product',ph:'Type or pick ▾',cls:'r2',prod:1})}${v.items.length>1?`<button class="x" data-a="delI" data-v="${vi}" data-i="${ii}" style="align-self:flex-end">×</button>`:''}</div>
       <div class="row">${inp(`v.${vi}.items.${ii}.w`,it.w,{label:'Weight (kg)',mode:'decimal'})}${inp(`v.${vi}.items.${ii}.r`,it.r,{label:'Rate',mode:'decimal'})}
       <div><label>Value</label><div style="padding:12px 0;font-weight:600" data-val="${vi}.${ii}">₹ ${inr(num(it.w)*num(it.r))}</div></div></div></div>`;
     });
@@ -459,7 +466,7 @@ function render(){
     <div class="seg"><button class="${v.pass?'':'on'}" data-a="manual" data-v="${vi}">Fill details</button><button class="${v.pass?'on':''}" data-a="pass" data-v="${vi}">All materials passed</button></div>`;
     if(v.pass){h+=`<div class="note">✓ All materials passed</div></div>`;return}
     v.rep.forEach((r,ri)=>{
-      h+=`<div class="item"><div class="row">${inp(`v.${vi}.rep.${ri}.n`,r.n,{label:'Product',ph:'White record',cls:'r2'})}${inp(`v.${vi}.rep.${ri}.w`,r.w,{label:'Weight',ph:'11280',mode:'decimal'})}${v.rep.length>1?`<button class="x" data-a="delR" data-v="${vi}" data-i="${ri}" style="align-self:flex-end">×</button>`:''}</div>`;
+      h+=`<div class="item"><div class="row">${inp(`v.${vi}.rep.${ri}.n`,r.n,{label:'Product',ph:'Type or pick ▾',cls:'r2',prod:1})}${inp(`v.${vi}.rep.${ri}.w`,r.w,{label:'Weight',ph:'11280',mode:'decimal'})}${v.rep.length>1?`<button class="x" data-a="delR" data-v="${vi}" data-i="${ri}" style="align-self:flex-end">×</button>`:''}</div>`;
       r.l.forEach((l,li)=>{h+=`<div class="row">${inp(`v.${vi}.rep.${ri}.l.${li}`,l,{ph:li?'Next line':'Details (e.g. 80 kg - Rejection)'})}${r.l.length>1?`<button class="x" data-a="delL" data-v="${vi}" data-i="${ri}" data-j="${li}">×</button>`:''}</div>`});
       h+=`<button class="add" data-a="addL" data-v="${vi}" data-i="${ri}">+ Add line</button></div>`;
     });
@@ -479,14 +486,29 @@ const $app=document.getElementById('app');
 const setp=(p,val)=>{const k=p.split('.');let o=S;for(let i=0;i<k.length-1;i++)o=o[k[i]];o[k[k.length-1]]=val};
 $app.addEventListener('input',e=>{const p=e.target.dataset.p;if(!p)return;
   if(e.target.type==='text'){const t=e.target,a=t.selectionStart,u=t.value.toUpperCase();if(u!==t.value){t.value=u;try{t.setSelectionRange(a,a)}catch(x){}}}
-  setp(p,e.target.value);save();totals()});
+  setp(p,e.target.value);save();totals();if(e.target.dataset.prod)showSug(e.target.closest('.pw'),false)});
 $app.addEventListener('focusout',e=>{const p=e.target.dataset.p;if(p&&/\.rep\.\d+\.w$/.test(p)){const v=kg(e.target.value);e.target.value=v;setp(p,v);save()}});
 $app.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;const d=b.dataset,v=S.v[d.v],i=+d.i,j=+d.j;
+  const b=e.target.closest('button');if(!b||b.classList.contains('dd'))return;const d=b.dataset,v=S.v[d.v],i=+d.i,j=+d.j;
   ({pass:()=>{v.pass=true},manual:()=>{v.pass=false},addI:()=>v.items.push({n:'',w:'',r:''}),delI:()=>v.items.splice(i,1),addV:()=>S.v.push(blankV()),delV:()=>S.v.splice(+d.v,1),
    addR:()=>v.rep.push({n:'',w:'',l:['']}),delR:()=>v.rep.splice(i,1),addL:()=>v.rep[i].l.push(''),delL:()=>v.rep[i].l.splice(j,1),
    addP:()=>S.pay.push({d:today(),m:'',a:''}),delP:()=>S.pay.splice(i,1)})[d.a]?.();
   save();render();
+});
+function hideSug(){document.querySelectorAll('.sug').forEach(x=>x.hidden=true)}
+function showSug(w,all){
+  hideSug();const inp=w.querySelector('input'),box=w.querySelector('.sug'),q=inp.value.trim().toUpperCase();
+  let list=all?OPTS:OPTS.filter(o=>q&&q.split(/\s+/).every(x=>o.includes(x)));
+  if(!all&&list.length===1&&list[0]===q)list=[];
+  if(!list.length)return;
+  box.innerHTML=list.map(o=>`<div class="opt" data-v="${o}">${o}</div>`).join('');box.hidden=false;
+}
+$app.addEventListener('mousedown',e=>{if(e.target.closest('.dd,.opt'))e.preventDefault()});
+document.addEventListener('click',e=>{
+  const d=e.target.closest('.dd'),o=e.target.closest('.opt'),w=e.target.closest('.pw');
+  if(d){const box=w.querySelector('.sug'),was=!box.hidden;hideSug();if(!was)showSug(w,true);return}
+  if(o){const i=w.querySelector('input');i.value=o.dataset.v;setp(i.dataset.p,i.value);save();totals();hideSug();return}
+  if(!w)hideSug();
 });
 document.getElementById('bRef').onclick=async()=>{
   toast('Checking for update…');
