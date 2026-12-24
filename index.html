@@ -416,7 +416,7 @@ button.x{flex:0 0 44px;min-height:48px;padding:0;color:var(--bad);font-size:22px
 <button id="bNew" style="width:100%;margin-top:6px" class="mut">Start new bill</button>
 </main><div id="toast"></div>
 <script>
-const VER='24 Dec 2026 (2)';
+const VER='24 Dec 2026 (3)';
 const KEY='accounts-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const blankV=()=>({no:'',items:[{n:'',w:'',r:''}],gst:'',rep:[{n:'',w:'',l:['']}]});
@@ -581,10 +581,16 @@ document.getElementById('bShare').onclick=async()=>{
 };
 render();
 document.getElementById('ver').textContent='Version '+VER;
-(async()=>{try{
+const loadDay=today();
+async function checkUpdate(){try{
   const base=location.origin+location.pathname;
+  if(today()!==loadDay){location.replace(base+'?c='+Date.now());return}
   const t=await (await fetch(base+'?c='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(base+'?c='+Date.now())}
-}catch(e){}})();
+}catch(e){}}
+checkUpdate();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
+addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
+addEventListener('focus',checkUpdate);
 </script></body></html>
