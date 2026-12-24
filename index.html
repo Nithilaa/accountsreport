@@ -416,14 +416,15 @@ button.x{flex:0 0 44px;min-height:48px;padding:0;color:var(--bad);font-size:22px
 <button id="bNew" style="width:100%;margin-top:6px" class="mut">Start new bill</button>
 </main><div id="toast"></div>
 <script>
-const VER='24 Dec 2026';
+const VER='24 Dec 2026 (2)';
 const KEY='accounts-v1';
-const today=()=>new Date().toISOString().slice(0,10);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const blankV=()=>({no:'',items:[{n:'',w:'',r:''}],gst:'',rep:[{n:'',w:'',l:['']}]});
 const fresh=()=>({date:today(),v:[blankV()],old:'',pay:[{d:today(),m:'',a:''}]});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.v)S=fresh();
 if(S.v.length>1)S.v=[S.v[0]];
+S.date=today();
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const num=x=>parseFloat(String(x).replace(/,/g,''))||0;
 const inr=x=>x.toLocaleString('en-US',{maximumFractionDigits:2});
