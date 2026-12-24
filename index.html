@@ -416,16 +416,17 @@ button.x{flex:0 0 44px;min-height:48px;padding:0;color:var(--bad);font-size:22px
 <button id="bNew" style="width:100%;margin-top:6px" class="mut">Start new bill</button>
 </main><div id="toast"></div>
 <script>
-const VER='24 Dec 2026 (3)';
+const VER='24 Dec 2026 (4)';
 const KEY='accounts-v1';
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const blankV=()=>({no:'',items:[{n:'',w:'',r:''}],gst:'',rep:[{n:'',w:'',l:['']}]});
 const fresh=()=>({date:today(),v:[blankV()],old:'',pay:[{d:today(),m:'',a:''}]});
-let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+try{localStorage.removeItem(KEY)}catch(e){}
+let S=null;
 if(!S||!S.v)S=fresh();
 if(S.v.length>1)S.v=[S.v[0]];
 S.date=today();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{};
 const num=x=>parseFloat(String(x).replace(/,/g,''))||0;
 const inr=x=>x.toLocaleString('en-US',{maximumFractionDigits:2});
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
@@ -581,16 +582,12 @@ document.getElementById('bShare').onclick=async()=>{
 };
 render();
 document.getElementById('ver').textContent='Version '+VER;
-const loadDay=today();
 async function checkUpdate(){try{
   const base=location.origin+location.pathname;
-  if(today()!==loadDay){location.replace(base+'?c='+Date.now());return}
   const t=await (await fetch(base+'?c='+Date.now(),{cache:'no-store'})).text();
   const m=t.match(/const VER='([^']+)'/);
   if(m&&m[1]!==VER&&sessionStorage.getItem('upd')!==m[1]){sessionStorage.setItem('upd',m[1]);location.replace(base+'?c='+Date.now())}
 }catch(e){}}
 checkUpdate();
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
-addEventListener('pageshow',e=>{if(e.persisted)checkUpdate()});
-addEventListener('focus',checkUpdate);
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 </script></body></html>
